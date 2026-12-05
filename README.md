@@ -41,3 +41,12 @@ The USA and Europe discs share one byte-identical `main.dol`.
 `anchors.py` resolves addresses by matching code, so other regions can be added by dropping their
 `main.dol` into `dols/`. The Gecko code keeps its state at 0x80002FC0 (top of the loader's code-list
 window); the DOL patch keeps it at 0x80002800. Don't combine the Gecko code with the DOL patch; they are the same hooks.
+
+Copyright (c) 2026 quatric
+
+
+---
+
+## Contact
+
+- Discord: https://discord.gg/GDsUqK498S
