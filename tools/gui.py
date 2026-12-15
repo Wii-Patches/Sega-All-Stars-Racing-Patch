@@ -26,6 +26,13 @@ except ImportError:
     HAVE_DND = False
 
 
+try:                                                   # anonymous crash reports (README: Crash reports)
+    import crash_report
+    crash_report.install('Sega-All-Stars-Racing-Patch')
+except Exception:                                      # optional: never a reason not to start
+    pass
+
+
 def asset_path(filename):
     if getattr(sys, 'frozen', False):
         base = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
