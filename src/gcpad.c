@@ -21,7 +21,7 @@ typedef signed short s16;
 typedef unsigned char u8;
 typedef signed char s8;
 
-#define R32(a) (*(volatile u32 *)(a))
+#define R32(a)    (*(volatile u32 *)(a))
 #define SI_OUT0   (0xCD006400u)
 #define SI_IN0H   (0xCD006404u)
 #define SI_IN0L   (0xCD006408u)
@@ -30,9 +30,9 @@ typedef signed char s8;
 #define SI_SR     (0xCD006438u)
 
 struct st {
-    u32 probe_tb;   /* last SIGetType */
-    u32 busy_tb;    /* when si:: was first seen busy (0 = idle) */
-    u8 norep;       /* consecutive frames with NOREP on port 1 */
+    u32 probe_tb; /* last SIGetType */
+    u32 busy_tb;  /* when si:: was first seen busy (0 = idle) */
+    u8 norep;     /* consecutive frames with NOREP on port 1 */
 };
 #define ST ((volatile struct st *)STATE)
 
@@ -48,15 +48,13 @@ static inline int gc_in(u32 *h, u32 *l)
 {
 #ifdef DEBUG_FEED
     /* test builds: the pad's response is written to STATE+0x20/0x24 by a debugger */
-    if (!R32(STATE + 0x20))
-        return 0;
+    if (!R32(STATE + 0x20)) return 0;
     *h = R32(STATE + 0x20);
     *l = R32(STATE + 0x24);
     return 1;
 #endif
     u32 v = R32(SI_IN0H);
-    if ((v & 0x80000000u) || !(v & 0x00800000u))
-        return 0;
+    if ((v & 0x80000000u) || !(v & 0x00800000u)) return 0;
     *h = v;
     *l = R32(SI_IN0L);
     return 1;
@@ -70,8 +68,7 @@ static void gc_poll(u32 chan)
     int confirmed;
     s32 busy;
 
-    if (chan)
-        return;
+    if (chan) return;
 
     /* probe the port until a standard pad answers, at most every 0.25 s:
      * probing every frame collides with the pad's own polling on hardware */
@@ -98,15 +95,14 @@ static void gc_poll(u32 chan)
         ST->norep = 0;
     }
 
-    R32(SI_OUT0) = 0x00400300u;                    /* poll command */
+    R32(SI_OUT0) = 0x00400300u;                      /* poll command */
     R32(SI_SR) = (sisr & 0x0F0F0F0Fu) | 0x80000000u; /* ack errors, latch OUT */
 
     type = types[0];
     confirmed = !(type & 0x80) && (type & 0x18000000u) == 0x08000000u;
-    mask = confirmed ? 0x88u : 0;                  /* EN0 + VBCPY0 */
+    mask = confirmed ? 0x88u : 0; /* EN0 + VBCPY0 */
     poll = R32(SI_POLL) & ~0xFFu;
-    if (!(poll & 0xFF00u))
-        poll |= 0x0100u;
+    if (!(poll & 0xFF00u)) poll |= 0x0100u;
     R32(SI_POLL) = poll | mask;
     /* si:: rewrites SIPOLL from its own shadow on every retrace */
     R32(SI_SHADOW) = (R32(SI_SHADOW) & ~0xFFu) | mask;
@@ -153,10 +149,8 @@ static inline s16 stick(u32 raw)
     /* GameCube sticks are unsigned bytes centred on 128 and reach about +-100; the Classic Controller
      * values the game normalises (ConvertPadData) saturate at about +-322 */
     s32 v = ((s32)(raw & 0xFF) - 128) * 3;
-    if (v > 330)
-        v = 330;
-    if (v < -330)
-        v = -330;
+    if (v > 330) v = 330;
+    if (v < -330) v = -330;
     return (s16)v;
 }
 
@@ -168,8 +162,8 @@ static __attribute__((noinline)) u32 cc_buttons(u32 h)
     if (h & 0x02000000u) b |= CL_B;
     if (h & 0x04000000u) b |= CL_X;
     if (h & 0x08000000u) b |= CL_Y;
-    if (h & 0x10000000u) b |= CL_PLUS;       /* Start */
-    if (h & 0x00100000u) b |= CL_ZR;         /* Z */
+    if (h & 0x10000000u) b |= CL_PLUS; /* Start */
+    if (h & 0x00100000u) b |= CL_ZR;   /* Z */
     if (h & 0x00400000u) b |= CL_L;
     if (h & 0x00200000u) b |= CL_R;
     if (h & 0x00080000u) b |= CL_UP;
@@ -182,15 +176,15 @@ static __attribute__((noinline)) u32 cc_buttons(u32 h)
 static __attribute__((noinline)) void fill_cc(u8 *s, u32 h, u32 l, u32 b)
 {
     *(u16 *)(s + 0x2A) = (u16)b;
-    *(s16 *)(s + 0x2C) = stick(h >> 8);      /* control stick x */
-    *(s16 *)(s + 0x2E) = stick(h);           /* control stick y */
-    *(s16 *)(s + 0x30) = stick(l >> 24);     /* C-stick x */
-    *(s16 *)(s + 0x32) = stick(l >> 16);     /* C-stick y */
-    s[0x34] = (h & 0x00400000u) ? 180 : 0;   /* digital L / R */
+    *(s16 *)(s + 0x2C) = stick(h >> 8);    /* control stick x */
+    *(s16 *)(s + 0x2E) = stick(h);         /* control stick y */
+    *(s16 *)(s + 0x30) = stick(l >> 24);   /* C-stick x */
+    *(s16 *)(s + 0x32) = stick(l >> 16);   /* C-stick y */
+    s[0x34] = (h & 0x00400000u) ? 180 : 0; /* digital L / R */
     s[0x35] = (h & 0x00200000u) ? 180 : 0;
-    s[0x28] = 2;                             /* extension: Classic Controller */
-    s[0x29] = 0;                             /* no extension error */
-    s[0x36] = 8;                             /* classic + accel + pointer data */
+    s[0x28] = 2; /* extension: Classic Controller */
+    s[0x29] = 0; /* no extension error */
+    s[0x36] = 8; /* classic + accel + pointer data */
 }
 
 /* WPADRead(chan, buf), after the copy: `buf` is the game's status buffer, `blk` the channel's WPAD block.
@@ -200,10 +194,8 @@ void gc_read(u8 *buf, u8 *blk)
 {
     u32 h, l;
 
-    if (blk != *(u8 **)WPAD_TBL || !gc_in(&h, &l))
-        return;
-    if (buf[0x29] == 0 && (buf[0x28] == 1 || buf[0x28] == 2))
-        return;
+    if (blk != *(u8 **)WPAD_TBL || !gc_in(&h, &l)) return;
+    if (buf[0x29] == 0 && (buf[0x28] == 1 || buf[0x28] == 2)) return;
     fill_cc(buf, h, l, cc_buttons(h));
 }
 #endif
@@ -219,15 +211,12 @@ u32 gc_probe(u32 chan, u32 *type)
     s32 status;
 
     gc_poll(chan);
-    if (chan || !gc_in(&h, &l))
-        return 0;
+    if (chan || !gc_in(&h, &l)) return 0;
     blk = *(u8 **)(WPAD_TBL + chan * 4);
     t = blk[2241];
     status = *(s32 *)(blk + 2236);
-    if (status != -1 && (t == 1 || t == 2))
-        return 0;
-    if (type)
-        *type = 2;
+    if (status != -1 && (t == 1 || t == 2)) return 0;
+    if (type) *type = 2;
     return 1;
 }
 #endif
