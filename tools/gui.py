@@ -3,6 +3,7 @@
 
 Drop a WBFS / ISO / RVZ disc image or a main.dol.
 """
+
 import os
 import queue
 import sys
@@ -19,6 +20,7 @@ import patcher
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
+
     BASE = TkinterDnD.Tk
     HAVE_DND = True
 except ImportError:
@@ -26,23 +28,24 @@ except ImportError:
     HAVE_DND = False
 
 
-try:                                                   # anonymous crash reports (README: Crash reports)
+try:  # anonymous crash reports (README: Crash reports)
     import crash_report
-    crash_report.install('Sega-All-Stars-Racing-Patch')
-except Exception:                                      # optional: never a reason not to start
+
+    crash_report.install("Sega-All-Stars-Racing-Patch")
+except Exception:  # optional: never a reason not to start
     pass
 
 
 def asset_path(filename):
-    if getattr(sys, 'frozen', False):
-        base = getattr(sys, '_MEIPASS', os.path.dirname(sys.executable))
-        p = os.path.join(base, 'assets', filename)
+    if getattr(sys, "frozen", False):
+        base = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+        p = os.path.join(base, "assets", filename)
         if os.path.exists(p):
             return p
         p = os.path.join(base, filename)
         if os.path.exists(p):
             return p
-    return os.path.join(HERE, '..', 'assets', filename)
+    return os.path.join(HERE, "..", "assets", filename)
 
 
 class AllStarsPatcherApp(BASE):
@@ -61,7 +64,7 @@ class AllStarsPatcherApp(BASE):
 
     def _build_ui(self):
         # 1. Header / Logo Banner
-        banner_path = asset_path('logo.png')
+        banner_path = asset_path("logo.png")
         if os.path.exists(banner_path):
             try:
                 raw_img = tk.PhotoImage(file=banner_path)
@@ -72,23 +75,30 @@ class AllStarsPatcherApp(BASE):
             except Exception:
                 pass
 
-        title_lbl = tk.Label(self, text="Sonic & SEGA All-Stars Racing · Wii",
-                             font=("TkDefaultFont", 12, "bold"))
+        title_lbl = tk.Label(self, text="Sonic & SEGA All-Stars Racing · Wii", font=("TkDefaultFont", 12, "bold"))
         title_lbl.pack(pady=(0, 2))
-        sub_lbl = tk.Label(self, text="GameCube Controller support (port 1)",
-                           font=("TkDefaultFont", 10), fg="#555")
+        sub_lbl = tk.Label(self, text="GameCube Controller support (port 1)", font=("TkDefaultFont", 10), fg="#555")
         sub_lbl.pack(pady=(0, 8))
 
-        info = tk.Label(self, text="Plug a GameCube controller into port 1; the game sees it as a Classic Controller.\n"
-                                   "USA (R3RE8P) and Europe (R3RP8P).",
-                        font=("TkDefaultFont", 9), fg="#555", justify=tk.CENTER)
+        info = tk.Label(
+            self,
+            text="Plug a GameCube controller into port 1; the game sees it as a Classic Controller.\n"
+            "USA (R3RE8P) and Europe (R3RP8P).",
+            font=("TkDefaultFont", 9),
+            fg="#555",
+            justify=tk.CENTER,
+        )
         info.pack(pady=(0, 6))
 
         # 3. Drop / Pick Target Area
-        hint = ("Drop a .wbfs, .iso, .rvz, or main.dol here\n\n(or click to browse)"
-                if HAVE_DND else "Click to choose a .wbfs, .iso, .rvz, or main.dol")
-        self.drop_lbl = tk.Label(self, text=hint, relief="ridge", bd=2,
-                                 padx=10, pady=22, cursor="hand2", font=("TkDefaultFont", 10))
+        hint = (
+            "Drop a .wbfs, .iso, .rvz, or main.dol here\n\n(or click to browse)"
+            if HAVE_DND
+            else "Click to choose a .wbfs, .iso, .rvz, or main.dol"
+        )
+        self.drop_lbl = tk.Label(
+            self, text=hint, relief="ridge", bd=2, padx=10, pady=22, cursor="hand2", font=("TkDefaultFont", 10)
+        )
         self.drop_lbl.pack(fill=tk.X, padx=14, pady=10)
         self.drop_lbl.bind("<Button-1>", lambda e: self._browse_file())
 
@@ -97,16 +107,26 @@ class AllStarsPatcherApp(BASE):
             self.drop_lbl.dnd_bind("<<Drop>>", self._on_drop)
 
         # Info Note
-        note_lbl = tk.Label(self, text="A .wbfs/.iso is patched in place (original kept as <name>.bak); an .rvz becomes a new .wbfs",
-                            font=("TkDefaultFont", 9), fg="#666")
+        note_lbl = tk.Label(
+            self,
+            text="A .wbfs/.iso is patched in place (original kept as <name>.bak); an .rvz becomes a new .wbfs",
+            font=("TkDefaultFont", 9),
+            fg="#666",
+        )
         note_lbl.pack()
 
         # 4. Action Button
         btn_frame = tk.Frame(self)
         btn_frame.pack(fill=tk.X, padx=14, pady=(6, 8))
 
-        self.patch_btn = tk.Button(btn_frame, text="Apply Patches", command=self._start_patching,
-                                   font=("TkDefaultFont", 11, "bold"), state=tk.DISABLED, pady=5)
+        self.patch_btn = tk.Button(
+            btn_frame,
+            text="Apply Patches",
+            command=self._start_patching,
+            font=("TkDefaultFont", 11, "bold"),
+            state=tk.DISABLED,
+            pady=5,
+        )
         self.patch_btn.pack(fill=tk.X)
 
         # 5. Output Log
@@ -138,8 +158,8 @@ class AllStarsPatcherApp(BASE):
                 ("All Supported Files", "*.wbfs *.iso *.rvz *.wia *.gcz *.dol"),
                 ("Wii Disc Images", "*.wbfs *.iso *.rvz *.wia *.gcz"),
                 ("Executable DOL", "*.dol"),
-                ("All Files", "*.*")
-            ]
+                ("All Files", "*.*"),
+            ],
         )
         if f:
             self._load_file(f)
@@ -154,16 +174,18 @@ class AllStarsPatcherApp(BASE):
                 self.log("Note: wit (Wiimms ISO Tool) is required to extract and rebuild disc images.")
             self.drop_lbl.config(text=f"Selected Disc:\n{os.path.basename(path)}", fg="#006600")
             self.patch_btn.config(state=tk.NORMAL)
-        elif ext == '.dol':
+        elif ext == ".dol":
             self.is_disc = False
             try:
-                st = patcher.status(open(path, 'rb').read())
+                st = patcher.status(open(path, "rb").read())
             except Exception as e:
-                st = 'error: %s' % e
-            if st == 'clean':
-                self.drop_lbl.config(text="Detected main.dol:\nSonic & SEGA All-Stars Racing (USA/Europe)", fg="#006600")
+                st = "error: %s" % e
+            if st == "clean":
+                self.drop_lbl.config(
+                    text="Detected main.dol:\nSonic & SEGA All-Stars Racing (USA/Europe)", fg="#006600"
+                )
                 self.patch_btn.config(state=tk.NORMAL)
-            elif st == 'patched':
+            elif st == "patched":
                 self.drop_lbl.config(text=f"Already patched:\n{os.path.basename(path)}", fg="#996600")
                 self.patch_btn.config(state=tk.DISABLED)
             else:
@@ -187,9 +209,9 @@ class AllStarsPatcherApp(BASE):
                 if self.is_disc:
                     disc.run_patch(self.file_path, self.log, self._patch_finished)
                 else:
-                    out = patcher.patch_bytes(open(self.file_path, 'rb').read())
-                    out_path = os.path.splitext(self.file_path)[0] + '_patched.dol'
-                    with open(out_path, 'wb') as f:
+                    out = patcher.patch_bytes(open(self.file_path, "rb").read())
+                    out_path = os.path.splitext(self.file_path)[0] + "_patched.dol"
+                    with open(out_path, "wb") as f:
                         f.write(out)
                     self.log(f"Saved patched DOL to: {out_path}")
                     self._patch_finished(True, out_path)
@@ -208,9 +230,10 @@ class AllStarsPatcherApp(BASE):
                 messagebox.showinfo("Success", f"Patching completed successfully!\n\nTarget: {result}")
             else:
                 messagebox.showerror("Patching Failed", f"An error occurred during patching:\n\n{result}")
+
         self.after(0, cb)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app = AllStarsPatcherApp()
     app.mainloop()
