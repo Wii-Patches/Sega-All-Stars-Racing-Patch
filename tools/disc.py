@@ -15,6 +15,10 @@ from regions import REGIONS
 DISC_EXT = (".wbfs", ".iso", ".rvz", ".wia", ".gcz", ".ciso")
 
 
+# Windows can still hold a file in the temporary folder; failing to delete it must not fail the patch.
+CLEANUP = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+
+
 def find_wit():
     name = "wit.exe" if os.name == "nt" else "wit"
     if getattr(sys, "frozen", False):
@@ -38,7 +42,7 @@ def run_patch(image, log, done):
         ext = os.path.splitext(image)[1].lower()
         in_place = ext in (".wbfs", ".iso")
         dest = image if in_place else os.path.splitext(image)[0] + ".wbfs"
-        with tempfile.TemporaryDirectory(prefix="ssasr_patch_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="ssasr_patch_", **CLEANUP) as tmp:
             fst = os.path.join(tmp, "fst")
             log("extracting %s..." % os.path.basename(image))
             run([wit, "extract", image, "--dest", fst, "--psel", "data", "--overwrite", "-q"])
